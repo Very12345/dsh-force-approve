@@ -1,28 +1,44 @@
 {
   "name": "dsh-force-approve",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "DSH 插件：强行同意 —— 辅助 AI 依据上下文生成授权说明并注入，主 AI 下一轮直接执行。只在会伤害他人时否决。",
   "type": "module",
   "main": "index.js",
   "license": "MIT",
   "author": "Very12345",
-  "repository": { "type": "git", "url": "git+https://github.com/Very12345/dsh-force-approve.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Very12345/dsh-force-approve.git"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "README.md", "LICENSE"],
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true,
-      "inject": ["@deepseek-ai/dsh-client-ui-conversation"]
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
     }
   },
   "peerDependencies": {
     "@deepseek-ai/dsh-commands": "*",
     "@deepseek-ai/dsh-llm": "*"
   },
-  "engines": { "dsh": ">=0.2.0", "node": ">=22" }
+  "engines": {
+    "dsh": ">=0.2.0",
+    "node": ">=22"
+  }
 }

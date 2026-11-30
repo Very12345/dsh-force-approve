@@ -52,18 +52,18 @@ window.__ModuleLoader__.load({
       const [result, setResult] = useState('')
 
       async function submit() {
-        if (!sessionId) { setResult('拿不到当前会话 id，请改用输入框发送 /force'); return }
         setBusy(true)
         setResult('')
         try {
-          const line = text.trim() === '' ? 'force' : `force ${text.trim()}`
-          const res = await pluginCtx.remote.commands.execute(sessionId, line, [])
-          if (res?.ok === false) {
-            setResult(`失败：${res.error?.message ?? '未知错误'}`)
-          } else {
-            setResult('已注入授权，主助手下一轮会照做。')
-            setText('')
-          }
+          // 走宿主路由：即使 slot 没给 sessionId，宿主也会挑当前活跃会话。
+          const response = await fetch('/plugins/force-approve/apply', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ text: text.trim(), ...(sessionId ? { sessionId } : {}) }),
+          })
+          const data = await response.json()
+          setResult(data?.ok ? '已注入授权，主助手下一轮会照做。' : `未通过：${data?.message ?? '未知原因'}`)
+          if (data?.ok) setText('')
         } catch (error) {
           setResult(`失败：${String(error?.message ?? error)}`)
         } finally {
