@@ -5,24 +5,38 @@ window.__ModuleLoader__.load({
     const h = React.createElement
     const { useState } = React
 
-    /** 插件上下文，在 apply 时捕获，供组件执行会话命令。 */
-    let pluginCtx = null
+    /** Red-glow palette: strong enough to read as a warning action, still fine on light and dark themes. */
+    const RED = 'rgba(255, 71, 71, 0.55)'
+    const RED_SOFT = 'rgba(255, 71, 71, 0.28)'
 
     const styles = {
-      wrap: { position: 'relative', display: 'inline-flex', alignItems: 'center' },
+      wrap: { position: 'relative', display: 'inline-flex', alignItems: 'center', marginRight: 'auto' },
       button: {
         display: 'inline-flex', alignItems: 'center', gap: 6,
-        height: 28, padding: '0 10px', borderRadius: 8,
-        border: '1px solid var(--dsh-border, rgba(127,127,127,.35))',
-        background: 'transparent', color: 'inherit',
-        font: 'inherit', fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap',
+        height: 28, padding: '0 12px', borderRadius: 999,
+        border: `1px solid ${RED}`,
+        background: 'linear-gradient(180deg, rgba(255,71,71,.16), rgba(255,71,71,.06))',
+        color: 'inherit',
+        font: 'inherit', fontSize: 12, fontWeight: 600, letterSpacing: '.02em',
+        cursor: 'pointer', whiteSpace: 'nowrap',
+        boxShadow: `0 0 0 1px ${RED_SOFT}, 0 0 10px ${RED_SOFT}, inset 0 0 8px rgba(255,71,71,.10)`,
+        transition: 'box-shadow .18s ease, border-color .18s ease, transform .18s ease',
+      },
+      buttonActive: {
+        boxShadow: `0 0 0 1px ${RED}, 0 0 16px ${RED}, inset 0 0 10px rgba(255,71,71,.16)`,
+        transform: 'translateY(-1px)',
+      },
+      dot: {
+        width: 6, height: 6, borderRadius: 999,
+        background: '#ff4747', boxShadow: '0 0 6px #ff4747',
+        display: 'inline-block',
       },
       panel: {
-        position: 'absolute', bottom: 36, left: 0, zIndex: 40, width: 320,
-        padding: 12, borderRadius: 10,
-        border: '1px solid var(--dsh-border, rgba(127,127,127,.35))',
+        position: 'absolute', bottom: 34, left: 0, zIndex: 40, width: 330,
+        padding: 12, borderRadius: 12,
+        border: `1px solid ${RED_SOFT}`,
         background: 'var(--dsh-surface, #1b1b1f)', color: 'inherit',
-        boxShadow: '0 8px 28px rgba(0,0,0,.35)',
+        boxShadow: `0 10px 30px rgba(0,0,0,.4), 0 0 0 1px ${RED_SOFT}, 0 0 18px ${RED_SOFT}`,
       },
       label: { fontSize: 12, opacity: 0.75, marginBottom: 6, display: 'block' },
       input: {
@@ -33,11 +47,14 @@ window.__ModuleLoader__.load({
       },
       row: { display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 10 },
       primary: {
-        height: 28, padding: '0 12px', borderRadius: 8, border: '1px solid transparent',
-        background: 'var(--dsh-accent, #3b82f6)', color: '#fff', font: 'inherit', fontSize: 12, cursor: 'pointer',
+        height: 28, padding: '0 12px', borderRadius: 999,
+        border: `1px solid ${RED}`,
+        background: 'linear-gradient(180deg, rgba(255,71,71,.28), rgba(255,71,71,.12))',
+        color: 'inherit', font: 'inherit', fontSize: 12, fontWeight: 600, cursor: 'pointer',
+        boxShadow: `0 0 10px ${RED_SOFT}`,
       },
       ghost: {
-        height: 28, padding: '0 12px', borderRadius: 8,
+        height: 28, padding: '0 12px', borderRadius: 999,
         border: '1px solid var(--dsh-border, rgba(127,127,127,.35))',
         background: 'transparent', color: 'inherit', font: 'inherit', fontSize: 12, cursor: 'pointer',
       },
@@ -47,6 +64,7 @@ window.__ModuleLoader__.load({
     function ForceApprove(props) {
       const sessionId = props?.sessionId
       const [open, setOpen] = useState(false)
+      const [hover, setHover] = useState(false)
       const [text, setText] = useState('')
       const [busy, setBusy] = useState(false)
       const [result, setResult] = useState('')
@@ -74,10 +92,15 @@ window.__ModuleLoader__.load({
       return h('div', { style: styles.wrap },
         h('button', {
           type: 'button',
-          style: styles.button,
+          style: { ...styles.button, ...(hover || open ? styles.buttonActive : {}) },
           title: '让辅助 AI 判断并注入授权，主 AI 下一轮直接执行',
+          onMouseEnter: () => setHover(true),
+          onMouseLeave: () => setHover(false),
           onClick: () => { setOpen((v) => !v); setResult('') },
-        }, '强行同意'),
+        },
+          h('span', { style: styles.dot }),
+          '强行同意',
+        ),
         open ? h('div', { style: styles.panel },
           h('label', { style: styles.label }, '要强行同意什么？（留空 = 让辅助 AI 自行判断）'),
           h('textarea', {
@@ -99,11 +122,12 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots'],
       apply(ctx) {
-        pluginCtx = ctx
         ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
           name: 'conversation.composer.dock',
           id: 'force-approve',
-          order: 30,
+          // Lowest order in this dock: the built-in pills use 0 and 1, so a
+          // negative order keeps this button leftmost in the row.
+          order: -10,
           inject: () => ({ props: ['sessionId'] }),
         }, ForceApprove))
       },
