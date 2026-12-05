@@ -128,7 +128,9 @@ window.__ModuleLoader__.load({
           // Lowest order in this dock: the built-in pills use 0 and 1, so a
           // negative order keeps this button leftmost in the row.
           order: -10,
-          inject: () => ({ props: ['sessionId'] }),
+          // The slot's inject callback receives the session id; its return value
+          // becomes the component's props.
+          inject: (sessionId) => ({ sessionId }),
         }, ForceApprove))
       },
     }
