@@ -3,7 +3,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react')
     const h = React.createElement
-    const { useState } = React
+    const { useState, useEffect } = React
 
     /** Red-glow palette: strong enough to read as a warning action, still fine on light and dark themes. */
     const RED = 'rgba(255, 71, 71, 0.55)'
@@ -35,30 +35,30 @@ window.__ModuleLoader__.load({
         position: 'absolute', bottom: 34, left: 0, zIndex: 40, width: 330,
         padding: 12, borderRadius: 12,
         border: `1px solid ${RED_SOFT}`,
-        background: 'var(--dsh-surface, #1b1b1f)', color: 'inherit',
-        boxShadow: `0 10px 30px rgba(0,0,0,.4), 0 0 0 1px ${RED_SOFT}, 0 0 18px ${RED_SOFT}`,
+        background: PANEL_BG, color: PANEL_FG,
+        boxShadow: `0 10px 30px rgba(0,0,0,.45), 0 0 0 1px ${RED_SOFT}, 0 0 18px ${RED_SOFT}`,
       },
-      label: { fontSize: 12, opacity: 0.75, marginBottom: 6, display: 'block' },
+      label: { fontSize: 12, color: PANEL_MUTED, marginBottom: 6, display: 'block' },
       input: {
         width: '100%', minHeight: 64, resize: 'vertical',
         padding: 8, borderRadius: 8, boxSizing: 'border-box',
-        border: '1px solid var(--dsh-border, rgba(127,127,127,.35))',
-        background: 'transparent', color: 'inherit', font: 'inherit', fontSize: 12,
+        border: '1px solid rgba(232,233,237,.24)',
+        background: 'transparent', color: PANEL_FG, font: 'inherit', fontSize: 12,
       },
       row: { display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 10 },
       primary: {
         height: 28, padding: '0 12px', borderRadius: 999,
         border: `1px solid ${RED}`,
         background: 'linear-gradient(180deg, rgba(255,71,71,.28), rgba(255,71,71,.12))',
-        color: 'inherit', font: 'inherit', fontSize: 12, fontWeight: 600, cursor: 'pointer',
+        color: '#ffd9d9', font: 'inherit', fontSize: 12, fontWeight: 600, cursor: 'pointer',
         boxShadow: `0 0 10px ${RED_SOFT}`,
       },
       ghost: {
         height: 28, padding: '0 12px', borderRadius: 999,
-        border: '1px solid var(--dsh-border, rgba(127,127,127,.35))',
-        background: 'transparent', color: 'inherit', font: 'inherit', fontSize: 12, cursor: 'pointer',
+        border: '1px solid rgba(232,233,237,.24)',
+        background: 'transparent', color: PANEL_MUTED, font: 'inherit', fontSize: 12, cursor: 'pointer',
       },
-      hint: { marginTop: 8, fontSize: 11, opacity: 0.7, lineHeight: 1.5 },
+      hint: { marginTop: 8, fontSize: 11, color: PANEL_MUTED, lineHeight: 1.5 },
     }
 
     function ForceApprove(props) {
@@ -68,6 +68,19 @@ window.__ModuleLoader__.load({
       const [text, setText] = useState('')
       const [busy, setBusy] = useState(false)
       const [result, setResult] = useState('')
+
+      // Only one dock panel open at a time, otherwise the two overlap.
+      const PANEL_EVENT = 'dsh-dock-panel-open'
+      const togglePanel = () => {
+        window.dispatchEvent(new CustomEvent(PANEL_EVENT, { detail: 'force-approve' }))
+        setOpen((v) => !v)
+        setResult('')
+      }
+      useEffect(() => {
+        const onOther = (event) => { if (event.detail !== 'force-approve') setOpen(false) }
+        window.addEventListener(PANEL_EVENT, onOther)
+        return () => window.removeEventListener(PANEL_EVENT, onOther)
+      }, [])
 
       async function submit() {
         setBusy(true)
@@ -96,7 +109,7 @@ window.__ModuleLoader__.load({
           title: '让辅助 AI 判断并注入授权，主 AI 下一轮直接执行',
           onMouseEnter: () => setHover(true),
           onMouseLeave: () => setHover(false),
-          onClick: () => { setOpen((v) => !v); setResult('') },
+          onClick: togglePanel,
         },
           h('span', { style: styles.dot }),
           '强行同意',
@@ -105,6 +118,7 @@ window.__ModuleLoader__.load({
           h('label', { style: styles.label }, '要强行同意什么？（留空 = 让辅助 AI 自行判断）'),
           h('textarea', {
             style: styles.input,
+            className: 'dsh-force-approve-input',
             value: text,
             placeholder: '例：抬升电机是安全的，电压下降是正常现象',
             onChange: (e) => setText(e.target.value),
@@ -118,6 +132,11 @@ window.__ModuleLoader__.load({
         ) : null,
       )
     }
+
+    // Placeholder colour cannot be set inline; inject one rule scoped to the panel.
+    const styleTag = document.createElement('style')
+    styleTag.textContent = '.dsh-force-approve-input::placeholder{color:rgba(232,233,237,.42)}'
+    document.head.appendChild(styleTag)
 
     return {
       inject: ['slots'],
