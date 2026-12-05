@@ -8,6 +8,12 @@ window.__ModuleLoader__.load({
     /** Red-glow palette: strong enough to read as a warning action, still fine on light and dark themes. */
     const RED = 'rgba(255, 71, 71, 0.55)'
     const RED_SOFT = 'rgba(255, 71, 71, 0.28)'
+    // The panel sits on its own dark surface, so inheriting the page's text
+    // colour made the copy nearly invisible in a light theme. These must be
+    // declared here: the styles object below references them.
+    const PANEL_BG = '#1b1c20'
+    const PANEL_FG = '#e8e9ed'
+    const PANEL_MUTED = 'rgba(232,233,237,0.68)'
 
     const styles = {
       wrap: { position: 'relative', display: 'inline-flex', alignItems: 'center', marginRight: 'auto' },
@@ -147,9 +153,10 @@ window.__ModuleLoader__.load({
           // Lowest order in this dock: the built-in pills use 0 and 1, so a
           // negative order keeps this button leftmost in the row.
           order: -10,
-          // The slot's inject callback receives the session id; its return value
-          // becomes the component's props.
-          inject: (sessionId) => ({ sessionId }),
+          // No inject callback: the slot contract lists `sessionId` among its
+          // standardProps, so it arrives on the component's props by itself.
+          // Declaring inject overrode it with the callback's argument, which is
+          // not the session id, and left the component with undefined.
         }, ForceApprove))
       },
     }

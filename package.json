@@ -1,6 +1,6 @@
 {
   "name": "dsh-force-approve",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "DSH 插件：强行同意 —— 辅助 AI 依据上下文生成授权说明并注入，主 AI 下一轮直接执行。只在会伤害他人时否决。",
   "type": "module",
   "main": "index.js",
