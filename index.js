@@ -16,7 +16,15 @@
  * 为什么不做成工具：授权是用户行为。模型若能自己调用，闸门就等于不存在。
  * ============================================================================
  */
-import { CommandDefinitionId } from '@deepseek-ai/dsh-commands'
+/**
+ * Brand one command-definition identity.
+ *
+ * Inlined on purpose. The host's copy is `CommandDefinitionId(id) => id` — a
+ * type brand with no validation — but `~/.dsh/profiles/node_modules/@deepseek-ai`
+ * holds symlinks into an older dev workspace whose `dsh-commands` root does not
+ * export it, so importing it makes activation depend on how the profile resolves.
+ */
+const CommandDefinitionId = (id) => id
 
 export const name = 'force-approve'
 
